@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NESFab Studio: an IDE for making NES games</title>
-<meta name="description" content="NESFab Studio is a desktop IDE for NES game development: a NESFab code editor, sprite, level and music editors, playable game templates, one-click builds and cartridge flashing in one app.">
+<meta name="description" content="NESFab Studio is a desktop IDE for NES game development: a no-code Game Maker, a NESFab code editor, sprite, level and music editors, 16 playable starter games, one-click builds and cartridge flashing in one app.">
 <link rel="canonical" href="https://nesfabstudio.com/">
 <meta name="theme-color" content="#0d0f0e">
 <meta name="color-scheme" content="dark">
@@ -12,7 +12,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NESFab Studio">
 <meta property="og:title" content="NESFab Studio: an IDE for making NES games">
-<meta property="og:description" content="Code, draw sprites, paint levels, write music and build ROMs in one app. Start from a playable game template. Built for the NESFab language.">
+<meta property="og:description" content="Make NES games with blocks or with NESFab code. Draw sprites, paint levels, write music, then play your game in an emulator or on a real cartridge.">
 <meta property="og:url" content="https://nesfabstudio.com/">
 <meta property="og:image" content="https://nesfabstudio.com/assets/screens/levels-1280.jpg">
 <meta name="twitter:card" content="summary_large_image">
@@ -59,6 +59,7 @@ a { color: inherit; }
 h1, h2, h3 { margin: 0; line-height: 1.15; letter-spacing: -0.02em; font-weight: 650; }
 p { margin: 0; }
 code { font-family: var(--mono); font-size: 0.9em; }
+kbd { font: 500 0.82em/1 var(--mono); padding: 2px 5px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 4px; color: var(--text); }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 
 .container { width: 100%; max-width: var(--max); margin: 0 auto; padding: 0 24px; }
@@ -175,10 +176,14 @@ section { padding: 112px 0; }
 .templates-section { background: var(--bg-raised); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
 .templates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
 .template { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
-.template img { width: 100%; aspect-ratio: 600 / 406; object-fit: cover; image-rendering: pixelated; border-bottom: 1px solid var(--border); }
-.template div { padding: 20px 20px 22px; }
-.template h3 { font-size: 16px; margin-bottom: 6px; }
+.template img { width: 100%; height: auto; aspect-ratio: 256 / 240; image-rendering: pixelated; border-bottom: 1px solid var(--border); background: #000; }
+.template div { padding: 16px 18px 18px; }
+.template h3 { font-size: 15.5px; margin-bottom: 4px; }
 .template p { color: var(--text-2); font-size: 14px; }
+.tpl-group { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin: 0 0 20px; }
+.tpl-group h3 { font-size: 20px; }
+.tpl-group p { color: var(--text-3); font-size: 14px; }
+.templates + .tpl-group { margin-top: 56px; }
 .templates-foot { margin-top: 32px; text-align: center; color: var(--text-3); font-size: 14px; }
 
 /* Showcase rows */
@@ -249,7 +254,7 @@ section { padding: 112px 0; }
   .nav { display: none; }
   .site-header .container { justify-content: space-between; }
   .features { grid-template-columns: repeat(2, 1fr); }
-  .templates { grid-template-columns: repeat(2, 1fr); }
+  .templates { grid-template-columns: repeat(2, 1fr); gap: 14px; }
   .showcase, .showcase.reverse { grid-template-columns: 1fr; gap: 40px; }
   .showcase.reverse .showcase-copy { order: 0; }
   .steps { grid-template-columns: repeat(2, 1fr); }
@@ -259,7 +264,9 @@ section { padding: 112px 0; }
   section { padding: 80px 0; }
   .hero { padding-top: 64px; }
   .hero-shot { margin-top: 48px; }
-  .features, .steps, .templates { grid-template-columns: 1fr; }
+  .features, .steps { grid-template-columns: 1fr; }
+  .template div { padding: 12px 12px 14px; }
+  .template p { font-size: 13px; }
   .showcase + .showcase { margin-top: 88px; }
   .hero-actions .btn { width: 100%; }
   .tabs button { padding: 7px 10px; font-size: 13px; }
@@ -281,6 +288,7 @@ section { padding: 112px 0; }
       NESFab Studio
     </a>
     <nav class="nav" aria-label="Primary">
+      <a href="#game-maker">Game Maker</a>
       <a href="#features">Features</a>
       <a href="#templates">Templates</a>
       <a href="#editors">Editors</a>
@@ -296,11 +304,11 @@ section { padding: 112px 0; }
 <!-- Hero -->
 <section class="hero" id="top">
   <div class="container">
-    <a class="eyebrow" href="#templates">
-      <span class="tag">v0.2.0</span> Templates, music and more
+    <a class="eyebrow" href="#game-maker">
+      <span class="tag">v0.2.1</span> Make games with blocks, no code needed
     </a>
     <h1>The IDE for making NES games<span class="muted">, from code to cartridge.</span></h1>
-    <p class="lede">NESFab Studio puts a NESFab code editor, sprite, level and music editors, and one-click ROM builds in a single desktop app. Start from a playable game and make it yours.</p>
+    <p class="lede">NESFab Studio puts a no-code Game Maker, a NESFab code editor, sprite, level and music editors, and one-click play in a single desktop app. Start from a playable game and make it yours.</p>
     <div class="hero-actions">
       <a class="btn btn-primary" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">Buy on itch.io for $10</a>
       <a class="btn btn-secondary" href="#demo">
@@ -308,7 +316,7 @@ section { padding: 112px 0; }
         Watch the demo
       </a>
     </div>
-    <p class="hero-note">One-time purchase. Requires the free <a href="https://pubby.games/nesfab.html" rel="noopener">NESFab compiler</a>.</p>
+    <p class="hero-note">One-time purchase. The <a href="https://pubby.games/nesfab.html" rel="noopener">NESFab compiler</a> is included.</p>
 
     <div class="hero-shot">
       <div class="tabs" role="tablist" aria-label="Editors">
@@ -373,6 +381,58 @@ section { padding: 112px 0; }
   </div>
 </div>
 
+<!-- Game Maker -->
+<section id="game-maker">
+  <div class="container">
+    <div class="section-head">
+      <span class="kicker">Game Maker <span class="new">New</span></span>
+      <h2>Make NES games without writing code</h2>
+      <p>Build a game from Things and Rules, written as plain sentences. Game Maker turns them into real NESFab code that builds to the same <code>.nes</code> ROM as everything else. It's simple enough for kids.</p>
+    </div>
+
+    <div class="showcase reverse">
+      <div class="showcase-copy">
+        <span class="kicker">Things and Rules</span>
+        <h3>"When the Player touches a Coin, add 1 to Score"</h3>
+        <p>Pick a picture, a colour set and a way to move for every Thing in your game. Then snap together When and Do blocks to decide what happens.</p>
+        <ul class="checklist">
+          <li><strong>Seven ways to move</strong>: run &amp; jump, walk anywhere, walk back &amp; forth, wander, chase, bounce around or stay still</li>
+          <li><strong>12 When blocks and 12 Do blocks</strong>, from button presses, touches and timers to shooting and playing sounds</li>
+          <li><strong>Numbers like Score and Lives</strong> shown on screen, and levels played in order</li>
+          <li><strong>A Code view</strong> of the NESFab it writes, and problems explained in plain words</li>
+        </ul>
+      </div>
+      <div class="shot">
+        <img src="assets/screens/gamemaker-1280.jpg"
+             srcset="assets/screens/gamemaker-960.jpg 960w, assets/screens/gamemaker-1280.jpg 1280w"
+             sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
+             width="1280" height="800" loading="lazy" decoding="async"
+             alt="The Game Maker editor: a list of Things on the left, rules such as &quot;When Player touches Coin, remove the Coin, add 1 to Score and play the sound coin&quot; in the middle, and the Player's picture, colours and movement on the right.">
+      </div>
+    </div>
+
+    <div class="showcase">
+      <div class="showcase-copy">
+        <span class="kicker">Game Home</span>
+        <h3>Your whole game on one page</h3>
+        <p>Every project opens on its home page, with pictures of each level, your Things, your rules, and a big Play button. A guided tour and a Getting started checklist show first-timers what to do next.</p>
+        <ul class="checklist">
+          <li><strong>Click a level</strong> to paint it, or a Thing to change how it looks and moves</li>
+          <li><strong>Play</strong> builds the game and opens it in Mesen or another emulator you choose</li>
+          <li><strong>Grow into code</strong>: Game Maker writes ordinary NESFab source, and a NESFab block lets you mix in your own</li>
+        </ul>
+      </div>
+      <div class="shot">
+        <img src="assets/screens/home-1280.jpg"
+             srcset="assets/screens/home-960.jpg 960w, assets/screens/home-1280.jpg 1280w"
+             sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
+             width="1280" height="800" loading="lazy" decoding="async"
+             alt="The Game Home page for Coin Quest, made with blocks: a Getting started checklist, Edit game and Play buttons, pictures of three platformer levels, its Things and its first rules.">
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- Features -->
 <section id="features">
   <div class="container">
@@ -390,12 +450,12 @@ section { padding: 112px 0; }
       </article>
       <article class="feature">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
-        <h3>Readable build errors <span class="new">New</span></h3>
+        <h3>Readable build errors</h3>
         <p>Compiler errors appear inline and in a Problems panel, with the exact line, a hint and "did you mean" suggestions.</p>
       </article>
       <article class="feature">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
-        <h3>Music &amp; sound effects <span class="new">New</span></h3>
+        <h3>Music &amp; sound effects</h3>
         <p>Compose for all five NES sound channels with a piano roll, instruments and DPCM samples, then export into your game in one click.</p>
       </article>
       <article class="feature">
@@ -410,8 +470,8 @@ section { padding: 112px 0; }
       </article>
       <article class="feature">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
-        <h3>Build and flash</h3>
-        <p>One click turns your project into a <code>.nes</code> ROM. Another writes it to a real cartridge with an INLretro programmer.</p>
+        <h3>Play, build and flash</h3>
+        <p>Press Play (<kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>R</kbd>) to test in Mesen or your own emulator. Build a <code>.nes</code> ROM, or write it to a real cartridge.</p>
       </article>
     </div>
   </div>
@@ -421,41 +481,135 @@ section { padding: 112px 0; }
 <section id="templates" class="templates-section">
   <div class="container">
     <div class="section-head center">
-      <span class="kicker">Game templates <span class="new">New</span></span>
+      <span class="kicker">Starter games</span>
       <h2>Start from a game that already plays</h2>
-      <p>Pick a template and you get a complete, commented game with levels, graphics, a soundtrack and sound effects, all ready to edit in the studio.</p>
+      <p>Sixteen complete games with levels, graphics, music and sound effects. Press Play straight away, then change anything you like.</p>
+    </div>
+    <div class="tpl-group">
+      <h3>Made with blocks <span class="new">New</span></h3>
+      <p>No code needed. Great for beginners and kids.</p>
     </div>
     <div class="templates">
       <article class="template">
-        <img src="assets/screens/tpl-platformer.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A platformer level with brick platforms, coins, bonus blocks and a goal flag.">
+        <img src="assets/templates/gamemaker.png" width="256" height="240" loading="lazy" decoding="async" alt="A platformer with brick platforms, coins and slimes.">
         <div>
-          <h3>Platformer</h3>
-          <p>Two levels with smooth physics, variable-height jumps, coins, spikes, bonus blocks and stompable enemies.</p>
+          <h3>Jump &amp; Run</h3>
+          <p>Run, jump, grab coins, squash slimes.</p>
         </div>
       </article>
       <article class="template">
-        <img src="assets/screens/tpl-topdown.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A grassy top-down room bordered by trees, with a pond and a stone block.">
+        <img src="assets/templates/gm_adventure.png" width="256" height="240" loading="lazy" decoding="async" alt="A top-down garden with trees, gems and a pond.">
         <div>
-          <h3>Top-Down Adventure</h3>
-          <p>Flip-screen rooms with four-way movement, sword attacks, wandering enemies and a hearts HUD.</p>
+          <h3>Gem Garden</h3>
+          <p>Explore gardens, collect gems, zap beetles.</p>
         </div>
       </article>
       <article class="template">
-        <img src="assets/screens/tpl-zapper.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A shooting gallery backdrop of blue sky, clouds, hills and a fence.">
+        <img src="assets/templates/gm_shooter.png" width="256" height="240" loading="lazy" decoding="async" alt="A ship firing at saucers in a starfield.">
         <div>
-          <h3>Zapper Shooting Gallery</h3>
-          <p>Real Zapper light-gun hit detection, plus a D-pad crosshair for emulators and modern TVs.</p>
+          <h3>Star Blaster</h3>
+          <p>Fly a ship and blast the saucers.</p>
         </div>
       </article>
       <article class="template">
-        <img src="assets/screens/tpl-shooter.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A starfield with a planet, used as the background of a space shooter.">
+        <img src="assets/templates/gm_scroller.png" width="256" height="240" loading="lazy" decoding="async" alt="A side-scrolling level with coins and a sky.">
         <div>
-          <h3>Space Shooter</h3>
-          <p>A vertically scrolling starfield, enemies that fire back, explosions, score and lives.</p>
+          <h3>Coin Dash</h3>
+          <p>Run right through a scrolling world.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/gm_racer.png" width="256" height="240" loading="lazy" decoding="async" alt="A car on a winding road through green fields.">
+        <div>
+          <h3>Turbo Lane</h3>
+          <p>Race up an endless winding road.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/gm_climber.png" width="256" height="240" loading="lazy" decoding="async" alt="Girders and ladders with rolling gears.">
+        <div>
+          <h3>Gear Tower</h3>
+          <p>Climb ladders while gears roll down.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/gm_maze.png" width="256" height="240" loading="lazy" decoding="async" alt="A blue maze full of dots and bugs.">
+        <div>
+          <h3>Bug Hunt</h3>
+          <p>Eat every dot before the bugs get you.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/gm_empty.png" width="256" height="240" loading="lazy" decoding="async" alt="A hero standing on an empty grassy floor.">
+        <div>
+          <h3>Start from scratch</h3>
+          <p>A hero, a floor, and your ideas.</p>
         </div>
       </article>
     </div>
-    <p class="templates-foot">Templates target UNROM 512, so you can flash them to a cartridge right away. Or start from a blank project.</p>
+    <div class="tpl-group">
+      <h3>Written in NESFab</h3>
+      <p>Commented source code, for programmers.</p>
+    </div>
+    <div class="templates">
+      <article class="template">
+        <img src="assets/templates/platformer.png" width="256" height="240" loading="lazy" decoding="async" alt="A platformer level with brick platforms and coins.">
+        <div>
+          <h3>Platformer</h3>
+          <p>Run, jump, grab coins, stomp slimes.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/topdown.png" width="256" height="240" loading="lazy" decoding="async" alt="A grassy top-down room bordered by trees.">
+        <div>
+          <h3>Top-Down Adventure</h3>
+          <p>Explore rooms, swing a sword, fight beetles.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/zapper.png" width="256" height="240" loading="lazy" decoding="async" alt="A shooting gallery of sky, hills and a fence.">
+        <div>
+          <h3>Zapper Shooting Gallery</h3>
+          <p>Light-gun target shooting, with a pad fallback.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/shmup.png" width="256" height="240" loading="lazy" decoding="async" alt="A ship in a vertically scrolling starfield.">
+        <div>
+          <h3>Space Shooter</h3>
+          <p>Vertical-scrolling shoot-'em-up.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/scroller.png" width="256" height="240" loading="lazy" decoding="async" alt="A side-scrolling course.">
+        <div>
+          <h3>Side-Scroller</h3>
+          <p>A long course that scrolls as you run.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/racer.png" width="256" height="240" loading="lazy" decoding="async" alt="A top-down highway.">
+        <div>
+          <h3>Highway</h3>
+          <p>Endless top-down driving.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/climber.png" width="256" height="240" loading="lazy" decoding="async" alt="Ladders and girders with rolling gears.">
+        <div>
+          <h3>Tower Climb</h3>
+          <p>Climb ladders, jump rolling gears.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/templates/maze.png" width="256" height="240" loading="lazy" decoding="async" alt="A maze with dots and four bugs.">
+        <div>
+          <h3>Maze Chase</h3>
+          <p>Collect every dot while four bugs hunt you.</p>
+        </div>
+      </article>
+    </div>
+    <p class="templates-foot">Starter games target UNROM 512, so you can flash them to a cartridge right away. Or start from a blank project on the mapper of your choice.</p>
   </div>
 </section>
 
@@ -464,7 +618,7 @@ section { padding: 112px 0; }
   <div class="container">
     <div class="showcase">
       <div class="showcase-copy">
-        <span class="kicker">Music editor <span class="new">New</span></span>
+        <span class="kicker">Music editor</span>
         <h3>Write the soundtrack without leaving the IDE</h3>
         <p>Open a <code>.music</code> file and compose for the NES sound chip. Export writes the NESFab glue code and registers the audio engine in your project, so the music builds straight into the ROM.</p>
         <ul class="checklist">
@@ -485,7 +639,7 @@ section { padding: 112px 0; }
 
     <div class="showcase reverse">
       <div class="showcase-copy">
-        <span class="kicker">Build errors <span class="new">New</span></span>
+        <span class="kicker">Build errors</span>
         <h3>Errors you can read, right where they happen</h3>
         <p>Compiler output is turned into a list of problems with the exact file, line and column. Click one to jump straight to it.</p>
         <ul class="checklist">
@@ -537,8 +691,8 @@ section { padding: 112px 0; }
     </div>
     <ol class="steps">
       <li class="step">
-        <h3>Pick a template</h3>
-        <p>Start from one of four playable games, or a blank project on the mapper of your choice.</p>
+        <h3>Pick a starter</h3>
+        <p>Choose blocks or code, then one of sixteen playable games or a blank project.</p>
       </li>
       <li class="step">
         <h3>Make it yours</h3>
@@ -546,11 +700,11 @@ section { padding: 112px 0; }
       </li>
       <li class="step">
         <h3>Write the logic</h3>
-        <p>Edit the commented NESFab source, with autocomplete and errors shown as you build.</p>
+        <p>Snap together rules in Game Maker, or edit the NESFab source with autocomplete and inline errors.</p>
       </li>
       <li class="step">
-        <h3>Build and play</h3>
-        <p>Press Build for a <code>.nes</code> ROM. Run it in an emulator or flash it to a cartridge.</p>
+        <h3>Play it</h3>
+        <p>Press Play to open it in Mesen or your emulator. Build a <code>.nes</code> ROM to share or flash.</p>
       </li>
     </ol>
 
@@ -600,11 +754,15 @@ section { padding: 112px 0; }
       </details>
       <details>
         <summary>Do I need to install anything else?</summary>
-        <p>Yes, you need the NESFab compiler, which is free. Download it from <a href="https://pubby.games/nesfab.html" rel="noopener">pubby.games</a>, then put it on your PATH or set its location in NESFab Studio's settings.</p>
+        <p>The NESFab 1.8 compiler comes with the app, so you can build ROMs straight away. To play them you need an NES emulator: Play uses Mesen if it's installed, and if no emulator is found it helps you get Mesen (free) or pick one you already have. You can choose your own compiler build or emulator under Settings › Toolchain.</p>
+      </details>
+      <details>
+        <summary>Do I need to know how to code?</summary>
+        <p>No. Game Maker lets you build a game from Things and When/Do rules, with no code at all, and it explains problems in plain words. When you're ready, the Code view shows the NESFab it writes, and you can start a code project any time.</p>
       </details>
       <details>
         <summary>Which mappers are supported?</summary>
-        <p>New projects can target NROM, UNROM, UNROM 512, CNROM, MMC1, MMC3 and AxROM. The game templates use UNROM 512.</p>
+        <p>New projects can target NROM, UNROM, UNROM 512, CNROM, MMC1, MMC3 and AxROM. The starter games use UNROM 512.</p>
       </details>
       <details>
         <summary>Can I run my game on a real NES?</summary>
@@ -627,7 +785,7 @@ section { padding: 112px 0; }
       <p>$10 on itch.io. No subscription, and it's yours to keep.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">Buy on itch.io</a>
-        <a class="btn btn-secondary" href="#templates">See the templates</a>
+        <a class="btn btn-secondary" href="#templates">See the starter games</a>
       </div>
     </div>
   </div>
