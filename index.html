@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>NESFab Studio: an IDE for making NES games</title>
-<meta name="description" content="NESFab Studio is a desktop IDE for NES game development: a NESFab code editor, CHR tile editor, metatile and level editor, one-click builds and cartridge flashing in one app.">
+<meta name="description" content="NESFab Studio is a desktop IDE for NES game development: a NESFab code editor, sprite, level and music editors, playable game templates, one-click builds and cartridge flashing in one app.">
 <link rel="canonical" href="https://nesfabstudio.com/">
 <meta name="theme-color" content="#0d0f0e">
 <meta name="color-scheme" content="dark">
@@ -12,15 +12,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="NESFab Studio">
 <meta property="og:title" content="NESFab Studio: an IDE for making NES games">
-<meta property="og:description" content="Code, draw tiles, paint levels and build ROMs in one app. Built for the NESFab language.">
+<meta property="og:description" content="Code, draw sprites, paint levels, write music and build ROMs in one app. Start from a playable game template. Built for the NESFab language.">
 <meta property="og:url" content="https://nesfabstudio.com/">
-<meta property="og:image" content="https://nesfabstudio.com/assets/screens/code-editor-1600.jpg">
+<meta property="og:image" content="https://nesfabstudio.com/assets/screens/levels-1280.jpg">
 <meta name="twitter:card" content="summary_large_image">
 
 <link rel="icon" type="image/png" sizes="32x32" href="assets/icon-32.png">
 <link rel="apple-touch-icon" href="assets/icon-180.png">
-<link rel="preload" as="image" href="assets/screens/code-editor-1600.jpg"
-      imagesrcset="assets/screens/code-editor-960.jpg 960w, assets/screens/code-editor-1600.jpg 1600w, assets/screens/code-editor-2560.jpg 2560w"
+<link rel="preload" as="image" href="assets/screens/levels-1280.jpg"
+      imagesrcset="assets/screens/levels-960.jpg 960w, assets/screens/levels-1280.jpg 1280w"
       imagesizes="(min-width: 1200px) 1120px, 94vw">
 
 <style>
@@ -111,18 +111,31 @@ code { font-family: var(--mono); font-size: 0.9em; }
 }
 .eyebrow .tag { background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 2px 8px; font-weight: 600; font-size: 12px; }
 .eyebrow:hover { border-color: #46504a; }
-.hero h1 { font-size: clamp(40px, 6.4vw, 72px); max-width: 980px; margin: 0 auto 22px; text-wrap: balance; letter-spacing: -0.035em; }
+.hero h1 { font-size: clamp(40px, 6.4vw, 72px); max-width: 980px; margin: 0 auto 22px; letter-spacing: -0.035em; text-wrap: balance; }
 .hero h1 .muted { color: var(--text-3); }
-.hero .lede { font-size: clamp(17px, 2vw, 20px); color: var(--text-2); max-width: 640px; margin: 0 auto 36px; }
+.hero .lede { font-size: clamp(17px, 2vw, 20px); color: var(--text-2); max-width: 660px; margin: 0 auto 36px; }
 .hero-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
 .hero-note { margin-top: 16px; font-size: 13px; color: var(--text-3); }
 
-.hero-shot { margin: 72px auto 0; max-width: 1120px; position: relative; }
+.hero-shot { margin: 64px auto 0; max-width: 1120px; position: relative; }
 .hero-shot::after {
-  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 35%;
+  content: ""; position: absolute; left: 0; right: 0; bottom: -1px; height: 30%;
   background: linear-gradient(to bottom, transparent, var(--bg));
   pointer-events: none;
 }
+
+/* Hero screenshot tabs */
+.tabs { display: inline-flex; gap: 4px; padding: 4px; margin-bottom: 20px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg-raised); flex-wrap: wrap; justify-content: center; }
+.tabs button {
+  all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px;
+  padding: 8px 14px; border-radius: 7px; font-size: 14px; font-weight: 550; color: var(--text-2);
+  transition: background-color .15s, color .15s;
+}
+.tabs button svg { width: 15px; height: 15px; }
+.tabs button:hover { color: var(--text); }
+.tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: inset 0 0 0 1px var(--border-strong); }
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.tab-panel[hidden] { display: none; }
 
 /* Screenshot frame */
 .shot {
@@ -133,12 +146,14 @@ code { font-family: var(--mono); font-size: 0.9em; }
   box-shadow: 0 0 0 1px rgba(0,0,0,.4), 0 30px 80px -20px rgba(0,0,0,.7), 0 0 120px -40px rgba(116,217,143,.18);
 }
 .shot img { width: 100%; aspect-ratio: 16 / 10; }
+.shot.natural img { aspect-ratio: auto; }
 
 /* ── Sections ────────────────────────────── */
 section { padding: 112px 0; }
 .section-head { max-width: 680px; margin-bottom: 56px; }
 .section-head.center { text-align: center; margin-left: auto; margin-right: auto; }
-.kicker { display: block; font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 14px; letter-spacing: 0.02em; }
+.kicker { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--accent); margin-bottom: 14px; letter-spacing: 0.02em; }
+.new { font-size: 11px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--accent-ink); background: var(--accent); border-radius: 4px; padding: 2px 6px; }
 .section-head h2 { font-size: clamp(30px, 4vw, 44px); margin-bottom: 16px; }
 .section-head p { color: var(--text-2); font-size: 18px; }
 
@@ -153,8 +168,18 @@ section { padding: 112px 0; }
 .feature { background: var(--bg); padding: 32px 28px 34px; }
 .feature-icon { width: 36px; height: 36px; border-radius: 8px; display: grid; place-items: center; background: var(--accent-soft); color: var(--accent); margin-bottom: 20px; }
 .feature-icon svg { width: 18px; height: 18px; }
-.feature h3 { font-size: 17px; margin-bottom: 8px; letter-spacing: -0.01em; }
+.feature h3 { font-size: 17px; margin-bottom: 8px; letter-spacing: -0.01em; display: flex; align-items: center; gap: 8px; }
 .feature p { color: var(--text-2); font-size: 15px; }
+
+/* Templates */
+.templates-section { background: var(--bg-raised); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.templates { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; }
+.template { border: 1px solid var(--border); border-radius: var(--radius); background: var(--bg); overflow: hidden; display: flex; flex-direction: column; }
+.template img { width: 100%; aspect-ratio: 600 / 406; object-fit: cover; image-rendering: pixelated; border-bottom: 1px solid var(--border); }
+.template div { padding: 20px 20px 22px; }
+.template h3 { font-size: 16px; margin-bottom: 6px; }
+.template p { color: var(--text-2); font-size: 14px; }
+.templates-foot { margin-top: 32px; text-align: center; color: var(--text-3); font-size: 14px; }
 
 /* Showcase rows */
 .showcase { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 64px; align-items: center; }
@@ -179,10 +204,11 @@ section { padding: 112px 0; }
 .step h3 { font-size: 16px; margin-bottom: 8px; }
 .step p { color: var(--text-2); font-size: 14.5px; }
 
-/* Flash callout */
-.callout { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px; align-items: center; padding: 44px 48px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(135deg, rgba(116,217,143,.07), transparent 60%), var(--bg-raised); }
-.callout h3 { font-size: 26px; margin-bottom: 10px; }
-.callout p { color: var(--text-2); max-width: 620px; }
+/* Flash */
+.flash { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; margin-top: 72px; padding: 48px; border: 1px solid var(--border); border-radius: var(--radius-lg); background: linear-gradient(135deg, rgba(116,217,143,.07), transparent 60%), var(--bg); }
+.flash h3 { font-size: 28px; margin-bottom: 12px; }
+.flash p { color: var(--text-2); margin-bottom: 24px; }
+.flash .shot { box-shadow: 0 20px 60px -20px rgba(0,0,0,.8); }
 
 /* Video */
 .video { position: relative; aspect-ratio: 16 / 9; border-radius: var(--radius-lg); overflow: hidden; border: 1px solid var(--border-strong); background: #000; max-width: 960px; margin: 0 auto; }
@@ -223,19 +249,21 @@ section { padding: 112px 0; }
   .nav { display: none; }
   .site-header .container { justify-content: space-between; }
   .features { grid-template-columns: repeat(2, 1fr); }
+  .templates { grid-template-columns: repeat(2, 1fr); }
   .showcase, .showcase.reverse { grid-template-columns: 1fr; gap: 40px; }
   .showcase.reverse .showcase-copy { order: 0; }
   .steps { grid-template-columns: repeat(2, 1fr); }
-  .callout { grid-template-columns: 1fr; padding: 36px 28px; }
-  .callout .btn { justify-self: start; }
+  .flash { grid-template-columns: 1fr; padding: 32px 24px; gap: 32px; }
 }
 @media (max-width: 600px) {
   section { padding: 80px 0; }
   .hero { padding-top: 64px; }
   .hero-shot { margin-top: 48px; }
-  .features, .steps { grid-template-columns: 1fr; }
+  .features, .steps, .templates { grid-template-columns: 1fr; }
   .showcase + .showcase { margin-top: 88px; }
   .hero-actions .btn { width: 100%; }
+  .tabs button { padding: 7px 10px; font-size: 13px; }
+  .tabs button svg { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -254,9 +282,9 @@ section { padding: 112px 0; }
     </a>
     <nav class="nav" aria-label="Primary">
       <a href="#features">Features</a>
+      <a href="#templates">Templates</a>
       <a href="#editors">Editors</a>
       <a href="#workflow">Workflow</a>
-      <a href="#demo">Demo</a>
       <a href="#faq">FAQ</a>
     </nav>
     <a class="btn btn-primary btn-sm" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">Buy for $10</a>
@@ -268,15 +296,13 @@ section { padding: 112px 0; }
 <!-- Hero -->
 <section class="hero" id="top">
   <div class="container">
-    <a class="eyebrow" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">
-      <span class="tag">v0.1.1</span> Now available on itch.io
+    <a class="eyebrow" href="#templates">
+      <span class="tag">v0.2.0</span> Templates, music and more
     </a>
     <h1>The IDE for making NES games<span class="muted">, from code to cartridge.</span></h1>
-    <p class="lede">NESFab Studio puts a NESFab code editor, a CHR tile editor, a level editor and one-click ROM builds in a single desktop app. No more juggling separate tools.</p>
+    <p class="lede">NESFab Studio puts a NESFab code editor, sprite, level and music editors, and one-click ROM builds in a single desktop app. Start from a playable game and make it yours.</p>
     <div class="hero-actions">
-      <a class="btn btn-primary" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">
-        Buy on itch.io for $10
-      </a>
+      <a class="btn btn-primary" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">Buy on itch.io for $10</a>
       <a class="btn btn-secondary" href="#demo">
         <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M5 3.5v9l7.5-4.5z"/></svg>
         Watch the demo
@@ -285,14 +311,50 @@ section { padding: 112px 0; }
     <p class="hero-note">One-time purchase. Requires the free <a href="https://pubby.games/nesfab.html" rel="noopener">NESFab compiler</a>.</p>
 
     <div class="hero-shot">
+      <div class="tabs" role="tablist" aria-label="Editors">
+        <button type="button" role="tab" id="tab-levels" aria-controls="panel-levels" aria-selected="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg>
+          Levels
+        </button>
+        <button type="button" role="tab" id="tab-code" aria-controls="panel-code" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg>
+          Code
+        </button>
+        <button type="button" role="tab" id="tab-music" aria-controls="panel-music" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          Music
+        </button>
+        <button type="button" role="tab" id="tab-sprites" aria-controls="panel-sprites" aria-selected="false" tabindex="-1">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg>
+          Sprites
+        </button>
+      </div>
+
       <div class="shot">
-        <img
-          src="assets/screens/code-editor-1600.jpg"
-          srcset="assets/screens/code-editor-960.jpg 960w, assets/screens/code-editor-1600.jpg 1600w, assets/screens/code-editor-2560.jpg 2560w"
-          sizes="(min-width: 1200px) 1120px, 94vw"
-          width="1600" height="1000"
-          fetchpriority="high"
-          alt="NESFab Studio editing main.fab, with syntax highlighting, a minimap, the project file tree and a console reporting a successful build.">
+        <div class="tab-panel" role="tabpanel" id="panel-levels" aria-labelledby="tab-levels">
+          <img src="assets/screens/levels-1280.jpg"
+               srcset="assets/screens/levels-960.jpg 960w, assets/screens/levels-1280.jpg 1280w"
+               sizes="(min-width: 1200px) 1120px, 94vw" width="1280" height="800" fetchpriority="high"
+               alt="The scene editor showing a platformer level with brick platforms, coins, bonus blocks and placed enemy objects, next to the project file tree.">
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-code" aria-labelledby="tab-code" hidden>
+          <img src="assets/screens/code-1280.jpg"
+               srcset="assets/screens/code-960.jpg 960w, assets/screens/code-1280.jpg 1280w"
+               sizes="(min-width: 1200px) 1120px, 94vw" width="1280" height="800" loading="lazy" decoding="async"
+               alt="The code editor showing the commented main.fab of the Zapper template, with a minimap and an outline panel listing constants and variables.">
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-music" aria-labelledby="tab-music" hidden>
+          <img src="assets/screens/music-1280.jpg"
+               srcset="assets/screens/music-960.jpg 960w, assets/screens/music-1280.jpg 1280w"
+               sizes="(min-width: 1200px) 1120px, 94vw" width="1280" height="800" loading="lazy" decoding="async"
+               alt="The music editor with a pattern sequencer for the five NES sound channels, a piano roll and a list of instruments and sound effects.">
+        </div>
+        <div class="tab-panel" role="tabpanel" id="panel-sprites" aria-labelledby="tab-sprites" hidden>
+          <img src="assets/screens/sprites-1280.jpg"
+               srcset="assets/screens/sprites-960.jpg 960w, assets/screens/sprites-1280.jpg 1280w"
+               sizes="(min-width: 1200px) 1120px, 94vw" width="1280" height="800" loading="lazy" decoding="async"
+               alt="The sprite editor showing a zoomed 8×8 tile, drawing tools, a four-colour palette and the full 512-tile sheet.">
+        </div>
       </div>
     </div>
   </div>
@@ -300,7 +362,7 @@ section { padding: 112px 0; }
 
 <div class="strip" aria-label="Supported mappers">
   <div class="container">
-    <span class="label">Project templates for</span>
+    <span class="label">Projects for</span>
     <span class="chip">NROM</span>
     <span class="chip">UNROM</span>
     <span class="chip">UNROM 512</span>
@@ -316,89 +378,150 @@ section { padding: 112px 0; }
   <div class="container">
     <div class="section-head">
       <span class="kicker">Features</span>
-      <h2>Everything an NES project needs, in one place</h2>
-      <p>Code, graphics, levels and builds live in one project and stay in sync, so you spend your time on the game instead of the toolchain.</p>
+      <h2>Everything an NES game needs, in one place</h2>
+      <p>Code, graphics, levels, music and builds live in one project and stay in sync, so you spend your time on the game instead of the toolchain.</p>
     </div>
 
     <div class="features">
       <article class="feature">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></div>
         <h3>NESFab code editor</h3>
-        <p>Syntax highlighting for NESFab, a minimap, an outline view and inline problems. Built for the language, not adapted from a generic editor.</p>
+        <p>Syntax highlighting, autocomplete, go to definition, find and replace and an outline of every symbol. Built for the language.</p>
       </article>
       <article class="feature">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
-        <h3>CHR tile editor</h3>
-        <p>Draw 8×8 tiles with pencil, fill and eyedropper tools against a full 512-tile sheet, using NES-accurate four-colour palettes.</p>
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></div>
+        <h3>Readable build errors <span class="new">New</span></h3>
+        <p>Compiler errors appear inline and in a Problems panel, with the exact line, a hint and "did you mean" suggestions.</p>
+      </article>
+      <article class="feature">
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg></div>
+        <h3>Music &amp; sound effects <span class="new">New</span></h3>
+        <p>Compose for all five NES sound channels with a piano roll, instruments and DPCM samples, then export into your game in one click.</p>
       </article>
       <article class="feature">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/></svg></div>
         <h3>Level editor</h3>
-        <p>Paint a 16×15 metatile nametable, set attribute palettes and place typed objects on their own layer.</p>
+        <p>Paint metatile nametables, set collision per metatile and place typed game objects that export as NESFab data.</p>
       </article>
       <article class="feature">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4l14 8-14 8V4z"/></svg></div>
-        <h3>One-click builds</h3>
-        <p>Build generates <code>.fab</code> data from your scenes, runs the compiler and streams output to the console. Errors land in the Problems panel.</p>
+        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg></div>
+        <h3>Sprite editor</h3>
+        <p>Draw 8×8 tiles with pencil, fill and eyedropper tools against a full 512-tile sheet, using NES-accurate palettes.</p>
       </article>
       <article class="feature">
         <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg></div>
-        <h3>Flash to cartridge</h3>
-        <p>Write your ROM straight to a real cartridge with an INLretro programmer. No external tools needed.</p>
-      </article>
-      <article class="feature">
-        <div class="feature-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 15h18M15 3v12"/></svg></div>
-        <h3>A workspace that fits you</h3>
-        <p>Dockable panels, light and dark themes, custom accent colours and adjustable density. Arrange the IDE the way you work.</p>
+        <h3>Build and flash</h3>
+        <p>One click turns your project into a <code>.nes</code> ROM. Another writes it to a real cartridge with an INLretro programmer.</p>
       </article>
     </div>
   </div>
 </section>
 
+<!-- Templates -->
+<section id="templates" class="templates-section">
+  <div class="container">
+    <div class="section-head center">
+      <span class="kicker">Game templates <span class="new">New</span></span>
+      <h2>Start from a game that already plays</h2>
+      <p>Pick a template and you get a complete, commented game with levels, graphics, a soundtrack and sound effects, all ready to edit in the studio.</p>
+    </div>
+    <div class="templates">
+      <article class="template">
+        <img src="assets/screens/tpl-platformer.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A platformer level with brick platforms, coins, bonus blocks and a goal flag.">
+        <div>
+          <h3>Platformer</h3>
+          <p>Two levels with smooth physics, variable-height jumps, coins, spikes, bonus blocks and stompable enemies.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/screens/tpl-topdown.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A grassy top-down room bordered by trees, with a pond and a stone block.">
+        <div>
+          <h3>Top-Down Adventure</h3>
+          <p>Flip-screen rooms with four-way movement, sword attacks, wandering enemies and a hearts HUD.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/screens/tpl-zapper.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A shooting gallery backdrop of blue sky, clouds, hills and a fence.">
+        <div>
+          <h3>Zapper Shooting Gallery</h3>
+          <p>Real Zapper light-gun hit detection, plus a D-pad crosshair for emulators and modern TVs.</p>
+        </div>
+      </article>
+      <article class="template">
+        <img src="assets/screens/tpl-shooter.jpg" width="600" height="406" loading="lazy" decoding="async" alt="A starfield with a planet, used as the background of a space shooter.">
+        <div>
+          <h3>Space Shooter</h3>
+          <p>A vertically scrolling starfield, enemies that fire back, explosions, score and lives.</p>
+        </div>
+      </article>
+    </div>
+    <p class="templates-foot">Templates target UNROM 512, so you can flash them to a cartridge right away. Or start from a blank project.</p>
+  </div>
+</section>
+
 <!-- Editors -->
-<section id="editors" style="padding-top: 24px;">
+<section id="editors">
   <div class="container">
     <div class="showcase">
       <div class="showcase-copy">
-        <span class="kicker">CHR tile editor</span>
-        <h3>Draw tiles the way the hardware sees them</h3>
-        <p>Open any <code>.chr</code> file and edit it in place. The whole bank sits next to the canvas, so you always see a tile in context.</p>
+        <span class="kicker">Music editor <span class="new">New</span></span>
+        <h3>Write the soundtrack without leaving the IDE</h3>
+        <p>Open a <code>.music</code> file and compose for the NES sound chip. Export writes the NESFab glue code and registers the audio engine in your project, so the music builds straight into the ROM.</p>
         <ul class="checklist">
-          <li><strong>Pencil, eraser, fill and eyedropper</strong>, each on a single-key shortcut</li>
-          <li><strong>Four-colour palettes</strong>, chosen with keys 1–4</li>
-          <li><strong>Flip, rotate and clear</strong> transforms with undo and redo</li>
-          <li><strong>Live 1× and 4× previews</strong> next to the zoomed canvas</li>
+          <li><strong>Piano roll and sequencer</strong> for both square channels, triangle, noise and DPCM</li>
+          <li><strong>Instruments</strong> with volume, arpeggio, pitch and duty envelopes</li>
+          <li><strong>Sound effects and DPCM samples</strong> converted from ordinary audio files</li>
+          <li><strong>Play notes from your keyboard</strong>, with looped playback</li>
         </ul>
       </div>
       <div class="shot">
-        <img
-          src="assets/screens/chr-editor-1600.jpg"
-          srcset="assets/screens/chr-editor-960.jpg 960w, assets/screens/chr-editor-1600.jpg 1600w, assets/screens/chr-editor-2560.jpg 2560w"
-          sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
-          width="1600" height="1000" loading="lazy" decoding="async"
-          alt="The CHR tile editor showing a zoomed 8×8 tile, the drawing tools, a four-colour palette and the full tile sheet.">
+        <img src="assets/screens/instruments-1280.jpg"
+             srcset="assets/screens/instruments-960.jpg 960w, assets/screens/instruments-1280.jpg 1280w"
+             sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
+             width="1280" height="800" loading="lazy" decoding="async"
+             alt="The music editor's instrument view, showing a volume envelope drawn as bars for the Lead instrument.">
       </div>
     </div>
 
     <div class="showcase reverse">
       <div class="showcase-copy">
-        <span class="kicker">Level editor</span>
-        <h3>Paint levels tile by tile</h3>
-        <p>Build metatiles from your CHR art, then stamp them onto a nametable that matches the NES PPU layout. What you paint is what the console draws.</p>
+        <span class="kicker">Build errors <span class="new">New</span></span>
+        <h3>Errors you can read, right where they happen</h3>
+        <p>Compiler output is turned into a list of problems with the exact file, line and column. Click one to jump straight to it.</p>
         <ul class="checklist">
-          <li><strong>Stamp, dropper and fill</strong> on a 16×15 metatile grid</li>
-          <li><strong>Metatile and attribute grid</strong> overlays you can toggle</li>
-          <li><strong>Typed object classes</strong> placed on a separate layer</li>
-          <li><strong>Generate .fab</strong> turns a scene into source code</li>
+          <li><strong>Inline markers</strong>: gutter icons, squiggly underlines and hover cards</li>
+          <li><strong>Problems panel</strong> grouped by file, with the compiler's notes and hints</li>
+          <li><strong>"Did you mean"</strong> suggestions for misspelled names</li>
+          <li><strong>F8 and Shift+F8</strong> to step through every problem</li>
         </ul>
       </div>
       <div class="shot">
-        <img
-          src="assets/screens/map-editor-1600.jpg"
-          srcset="assets/screens/map-editor-960.jpg 960w, assets/screens/map-editor-1600.jpg 1600w, assets/screens/map-editor-2560.jpg 2560w"
-          sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
-          width="1600" height="1000" loading="lazy" decoding="async"
-          alt="The level editor showing a nametable of lettered metatiles, enemy object markers, the metatile palette and the stamp, dropper and fill tools.">
+        <img src="assets/screens/problems-1280.jpg"
+             srcset="assets/screens/problems-960.jpg 960w, assets/screens/problems-1280.jpg 1280w"
+             sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
+             width="1280" height="800" loading="lazy" decoding="async"
+             alt="A misspelled function name underlined in the code editor, with the Problems panel below explaining that the name is not in scope.">
+      </div>
+    </div>
+
+    <div class="showcase">
+      <div class="showcase-copy">
+        <span class="kicker">Workspace</span>
+        <h3>An IDE that fits the way you work</h3>
+        <p>Drag Files, Outline, Console and Problems to any side of the window and resize them. Your layout is remembered between sessions.</p>
+        <ul class="checklist">
+          <li><strong>System, dark or light theme</strong> with six accent colours or your own</li>
+          <li><strong>Density and corner styles</strong>, plus reduce-motion and high-contrast options</li>
+          <li><strong>Rebindable shortcuts</strong> with conflict detection</li>
+          <li><strong>Works fully offline</strong>, with the editor font bundled</li>
+        </ul>
+      </div>
+      <div class="shot">
+        <img src="assets/screens/settings-1280.jpg"
+             srcset="assets/screens/settings-960.jpg 960w, assets/screens/settings-1280.jpg 1280w"
+             sizes="(min-width: 1200px) 660px, (min-width: 961px) 56vw, 94vw"
+             width="1280" height="800" loading="lazy" decoding="async"
+             alt="The Settings window's Appearance page with theme, accent colour, density and corner style options.">
       </div>
     </div>
   </div>
@@ -409,21 +532,21 @@ section { padding: 112px 0; }
   <div class="container">
     <div class="section-head center">
       <span class="kicker">Workflow</span>
-      <h2>From blank project to playable ROM</h2>
+      <h2>From new project to playable ROM</h2>
       <p>Every step happens in the same window, on the same project.</p>
     </div>
     <ol class="steps">
       <li class="step">
-        <h3>Create a project</h3>
-        <p>Pick a mapper and get a ready-to-build folder with source, CHR and scene files.</p>
+        <h3>Pick a template</h3>
+        <p>Start from one of four playable games, or a blank project on the mapper of your choice.</p>
       </li>
       <li class="step">
-        <h3>Draw your graphics</h3>
-        <p>Paint tiles in the CHR editor. They appear right away in the metatile and level editors.</p>
+        <h3>Make it yours</h3>
+        <p>Redraw the sprites, repaint the levels and rewrite the music. Changes show up across every editor.</p>
       </li>
       <li class="step">
-        <h3>Build your levels</h3>
-        <p>Compose metatiles, paint nametables and place objects. Scenes export to <code>.fab</code> automatically.</p>
+        <h3>Write the logic</h3>
+        <p>Edit the commented NESFab source, with autocomplete and errors shown as you build.</p>
       </li>
       <li class="step">
         <h3>Build and play</h3>
@@ -431,12 +554,17 @@ section { padding: 112px 0; }
       </li>
     </ol>
 
-    <div class="callout" style="margin-top: 56px;">
+    <div class="flash">
       <div>
+        <span class="kicker">Cartridge flashing</span>
         <h3>Play it on real hardware</h3>
-        <p>NESFab Studio can write your compiled ROM to a flash cartridge through an INLretro Dumper-Programmer. Plug it in, press Flash and test on a real console.</p>
+        <p>Connect an INLretro Dumper-Programmer, press Flash and NESFab Studio writes your ROM to the cartridge, then reads it back to verify. You don't need any other tools. UNROM 512 has been tested end to end on real hardware.</p>
+        <a class="btn btn-secondary" href="https://gitlab.com/InfiniteNesLives/INL-retro-progdump" rel="noopener">About INLretro</a>
       </div>
-      <a class="btn btn-secondary" href="https://gitlab.com/InfiniteNesLives/INL-retro-progdump" rel="noopener">About INLretro</a>
+      <div class="shot natural">
+        <img src="assets/screens/flash-dialog.jpg" width="599" height="393" loading="lazy" decoding="async"
+             alt="The Flash Cartridge dialog showing the programmer status, the compiled ROM's mapper and size, and a verify-after-writing option.">
+      </div>
     </div>
   </div>
 </section>
@@ -447,7 +575,7 @@ section { padding: 112px 0; }
     <div class="section-head center">
       <span class="kicker">Demo</span>
       <h2>See it in action</h2>
-      <p>A full walkthrough of the editors and the build pipeline.</p>
+      <p>A walkthrough of the editors and the build pipeline.</p>
     </div>
     <div class="video" id="video">
       <button type="button" aria-label="Play the NESFab Studio showcase video">
@@ -476,15 +604,15 @@ section { padding: 112px 0; }
       </details>
       <details>
         <summary>Which mappers are supported?</summary>
-        <p>New projects can target NROM, UNROM, UNROM 512, CNROM, MMC1, MMC3 and AxROM.</p>
+        <p>New projects can target NROM, UNROM, UNROM 512, CNROM, MMC1, MMC3 and AxROM. The game templates use UNROM 512.</p>
+      </details>
+      <details>
+        <summary>Can I run my game on a real NES?</summary>
+        <p>Yes. Builds produce a standard <code>.nes</code> ROM that runs in any emulator. With an INLretro programmer and a compatible flash cartridge you can write it to a cartridge from inside the app. UNROM 512 on macOS is tested on real hardware. For other mappers and platforms, try a spare cartridge first.</p>
       </details>
       <details>
         <summary>Is it a subscription?</summary>
         <p>No. NESFab Studio is a one-time $10 purchase on itch.io and it's yours to keep.</p>
-      </details>
-      <details>
-        <summary>Can I run my game on a real NES?</summary>
-        <p>Yes. Builds produce a standard <code>.nes</code> ROM that runs in any emulator. With an INLretro programmer and a compatible flash cartridge you can write it to a cartridge from inside the app.</p>
       </details>
     </div>
   </div>
@@ -499,7 +627,7 @@ section { padding: 112px 0; }
       <p>$10 on itch.io. No subscription, and it's yours to keep.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">Buy on itch.io</a>
-        <a class="btn btn-secondary" href="#features">Explore features</a>
+        <a class="btn btn-secondary" href="#templates">See the templates</a>
       </div>
     </div>
   </div>
@@ -517,14 +645,39 @@ section { padding: 112px 0; }
       <a href="https://kcfresh53.itch.io/nesfab-studio" rel="noopener">itch.io</a>
       <a href="https://pubby.games/nesfab.html" rel="noopener">NESFab language</a>
       <a href="#features">Features</a>
-      <a href="#demo">Demo</a>
+      <a href="#templates">Templates</a>
       <a href="#faq">FAQ</a>
     </nav>
-    <p class="legal">© 2026 NESFab Studio by kcfresh53. NESFab is created by Pubby; NESFab Studio is an independent project. NES is a trademark of Nintendo. This project is not affiliated with or endorsed by Nintendo.</p>
+    <p class="legal">© 2026 NESFab Studio by kcfresh53. NESFab is created by Pubby; NESFab Studio is an independent project. NES and Zapper are trademarks of Nintendo. This project is not affiliated with or endorsed by Nintendo.</p>
   </div>
 </footer>
 
 <script>
+  // Screenshot tabs (WAI-ARIA tabs pattern: click, arrow keys, Home/End).
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+    function select(tab, focus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.setAttribute('aria-selected', on);
+        t.tabIndex = on ? 0 : -1;
+        document.getElementById(t.getAttribute('aria-controls')).hidden = !on;
+      });
+      if (focus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { select(tab); });
+      tab.addEventListener('keydown', function (e) {
+        var n = tabs.length, j = null;
+        if (e.key === 'ArrowRight') j = (i + 1) % n;
+        else if (e.key === 'ArrowLeft') j = (i - 1 + n) % n;
+        else if (e.key === 'Home') j = 0;
+        else if (e.key === 'End') j = n - 1;
+        if (j !== null) { e.preventDefault(); select(tabs[j], true); }
+      });
+    });
+  })();
+
   // Load the YouTube player only when asked, so the page doesn't pull ~1 MB of player code up front.
   document.querySelector('#video button').addEventListener('click', function () {
     var f = document.createElement('iframe');
